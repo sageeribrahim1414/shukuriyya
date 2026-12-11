@@ -21,9 +21,9 @@ cd scripts/migrate
 npm install
 node apply.js --target=supabase
 ```
-This applies every file in `supabase/migrations/` once, in order (18 files). The last two add the starter lists and settings
+This applies every file in `supabase/migrations/` once, in order (19 files). The last three add the starter lists and settings
 (Nigeria and its states, Naira, payment types, units, time zones, the company profile row and site settings). It only fills
-empty tables, so it is safe to re-run. and the table permissions that newer Supabase projects no longer give automatically (without them every screen would say "permission denied"; what each person may see is still decided by the row-level rules). Nothing else is created: no customers, items, sales or staff.
+empty tables, so it is safe to re-run. and the table permissions that newer Supabase projects no longer give automatically (without them every screen would say "permission denied"; what each person may see is still decided by the row-level rules). The third lets the sign-in and landing pages show your company name and logo. Nothing else is created: no customers, items, sales or staff.
 
 ## 3. The first administrator
 1. In Supabase: **Authentication → Users → Add user → Create new user**: enter your email and a password, and tick
@@ -36,7 +36,7 @@ empty tables, so it is safe to re-run. and the table permissions that newer Supa
 3. Sign in to the system with that email and password. Everyone else is added from **Users & Roles** inside the system.
 
 ## 4. Make it yours (inside the system, as Super Admin)
-- **Settings → Company Profile:** name, address, phone, email, upload the logo (it appears on printed invoices) and signature.
+- **Settings → Company Profile:** name, address, phone, email, upload the logo (it appears across the system and on printed invoices) and signature.
 - **Settings → Site:** currency, date format, the public landing page on/off.
 - Roles and permissions, categories, brands, units, items, customers and suppliers.
 
@@ -63,8 +63,9 @@ a code like SL0045 instead of SL0001. Run `node reset-counters.js --target=supab
 use: it only moves counters to just after the highest existing record and changes no data.
 
 ## Known to-dos for this copy
-- The public landing page still has the earlier business's wording (it is being rewritten for building materials).
-- The sign-in page, sidebar and browser tab use the logo files in `public/` (a neutral "S" placeholder; replace with
-  `python scripts/make-logo.py <your logo image>`). The logo uploaded under Company Profile currently appears on printed
-  documents only.
+- The landing page is written for building materials. Its six product groups are the `RANGE` list at the top of
+  `src/landing/Landing.tsx`; edit them to match the shop. The phone and WhatsApp buttons appear once a phone number is saved
+  in Company Profile.
+- The company name and logo saved under Company Profile show on the sign-in page, sidebar, landing page, printed documents
+  and the browser tab icon. `public/logo*.webp` is only the placeholder shown until a logo is uploaded.
 - The tests in `scripts/migrate/to-port/` need sample data before they can run; see the README there.

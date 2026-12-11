@@ -4,6 +4,7 @@ import { ChevronDown, X } from 'lucide-react'
 import { MENU, type MenuItem, type MenuLeaf } from '../config/menu'
 import { useAuth } from '../auth/useAuth'
 import { BrandMark } from '../components/Brand'
+import { useBrand } from '../landing/publicInfo'
 
 const linkBase = 'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.8125rem] font-medium transition-colors'
 const linkIdle = 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -49,6 +50,7 @@ function Group({ item, leaves, onNavigate }: { item: MenuItem; leaves: MenuLeaf[
 
 export default function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { can, profile } = useAuth()
+  const { name: company } = useBrand()
 
   // Show only what this person's role allows (same rule as the original sidebar).
   const items = useMemo(
@@ -77,7 +79,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
           <div className="flex items-center gap-3">
             <BrandMark className="h-10 w-10" />
             <div className="leading-tight">
-              <p className="text-[1.05rem] font-bold tracking-tight text-brand-700">Shukuriyya</p>
+              <p className="text-[1.05rem] font-bold tracking-tight text-brand-700">{company}</p>
               <p className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-slate-400">Inventory</p>
             </div>
           </div>

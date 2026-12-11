@@ -7,6 +7,7 @@ import { useAuth } from '../../auth/useAuth'
 import { useToast } from '../../components/toast'
 import { Alert, Button, Card, Field, PageHeader, inputCls } from '../../components/ui'
 import { FullScreenLoader } from '../../components/Brand'
+import { loadPublicInfo } from '../../landing/publicInfo'
 
 type V = Record<string, string>
 const TEXT = ['company_name', 'mobile', 'phone', 'email', 'website', 'country', 'state', 'city', 'address', 'postcode', 'gst_no', 'vat_no', 'pan_no', 'bank_details', 'sales_terms_and_conditions',
@@ -95,6 +96,7 @@ export default function Company() {
     if (orig.logo && orig.logo !== logo) void removeImage(orig.logo)
     if (orig.signature && orig.signature !== signature) void removeImage(orig.signature)
     setOrig({ logo, signature })
+    void loadPublicInfo(true)      // the sidebar, sign-in page and browser tab pick up the new name and logo at once
     toast('Company profile saved')
   }
 

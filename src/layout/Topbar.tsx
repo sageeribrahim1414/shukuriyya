@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight, KeyRound, LogOut, Menu, Search } from 'lucid
 import { useAuth } from '../auth/useAuth'
 import { flatRoutes } from '../config/menu'
 import ThemeToggle from '../theme/ThemeToggle'
+import { useBrand } from '../landing/publicInfo'
 
 const ROUTES = flatRoutes()
 
@@ -73,6 +74,7 @@ function PageFinder() {
 
 export default function Topbar({ onMenu }: { onMenu: () => void }) {
   const { profile, signOut } = useAuth()
+  const { name: company } = useBrand()
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -85,7 +87,7 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
 
   // Exact page, or the section a sub-page belongs to (e.g. /roles/5 belongs to /roles)
   const here = ROUTES.find((r) => r.to === pathname) ?? ROUTES.find((r) => pathname.startsWith(r.to + '/'))
-  const title = here?.label ?? (pathname === '/account' ? 'My account' : 'Shukuriyya')
+  const title = here?.label ?? (pathname === '/account' ? 'My account' : company)
   const name = [profile?.firstname, profile?.lastname].filter(Boolean).join(' ') || profile?.username || ''
   const initial = (name || '?').charAt(0).toUpperCase()
 
@@ -96,7 +98,7 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
       </button>
 
       <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-1.5 text-sm">
-        <span className="hidden text-slate-400 sm:inline">Shukuriyya</span>
+        <span className="hidden max-w-[9rem] shrink-0 truncate text-slate-400 sm:inline" title={company}>{company}</span>
         <ChevronRight className="hidden h-3.5 w-3.5 text-slate-300 sm:inline" />
         {here?.group && (<><span className="hidden truncate text-slate-400 sm:inline">{here.group}</span><ChevronRight className="hidden h-3.5 w-3.5 text-slate-300 sm:inline" /></>)}
         <h1 className="truncate font-semibold text-slate-900">{title}</h1>

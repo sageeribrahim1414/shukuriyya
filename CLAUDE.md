@@ -34,13 +34,14 @@ This project started as a clean copy of an earlier client's system; nothing of t
 - Money is changed only by database functions (`save_sale` etc.), one at a time under an advisory lock; the browser
   never writes money tables directly. Row Level Security is on every table.
 - Settings → Company Profile saves company row 1; Settings → Site saves site-settings row 1 (both created by the starter data).
-- The logo uploaded in Company Profile shows on printed documents; sign-in page, sidebar and tab icon use `public/logo*.webp`
-  (placeholder). Making the uploaded logo appear everywhere is a planned improvement.
+- The company name and logo come from Company Profile and show on the sign-in page, sidebar, top bar, landing page, printed
+  documents and the browser tab icon. They are read through the public `public_site_info()` function (`src/landing/publicInfo.ts`,
+  `useBrand()`); `public/logo*.webp` is only the placeholder shown until a logo is uploaded.
 - Old tabs keep old code: `UpdateNotice` offers a refresh when a new version is published.
 
 ## Open work
-1. Rewrite the public landing page (`src/landing/`) for building materials (it still carries the earlier business's water wording).
-2. Make the logo uploaded in Company Profile appear on the sign-in page, sidebar, landing page and browser tab.
-3. Port the tests in `scripts/migrate/to-port/` (needs a sample-data fixture).
-4. Default roles (Manager, Cashier, etc.) are not seeded: only Super Admin exists; decide the roles the client needs.
-5. Mock data in `src/dev/mockApi.ts` (preview mode only) still has water-business sample items.
+1. Landing page (`src/landing/`) is written for building materials. The six product groups are the `RANGE` list at the top of
+   `Landing.tsx`: change them to the shop's real range. It has no photographs yet; the client can supply some.
+2. Port the tests in `scripts/migrate/to-port/` (needs a sample-data fixture).
+3. Default roles (Manager, Cashier, etc.) are not seeded: only Super Admin exists; decide the roles the client needs.
+4. Mock data in `src/dev/mockApi.ts` (preview mode only) still has water-business sample items.

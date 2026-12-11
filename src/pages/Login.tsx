@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase'
 import { BrandMark, FullScreenLoader, Spinner } from '../components/Brand'
 import ThemeToggle from '../theme/ThemeToggle'
 import { IDLE_NOTICE_KEY } from '../auth/IdleGuard'
+import { useBrand } from '../landing/publicInfo'
 
 type Mode = 'signin' | 'forgot'
 
@@ -13,6 +14,7 @@ const field = 'w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-
 
 export default function Login() {
   const { status, signIn } = useAuth()
+  const { name: company } = useBrand()
   const location = useLocation()
   const from = (location.state as { from?: string } | null)?.from
 
@@ -74,7 +76,7 @@ export default function Login() {
           </ul>
         </div>
         <div className="relative flex w-full items-center justify-between text-xs text-slate-400">
-          <span>© {new Date().getFullYear()} Shukuriyya</span>
+          <span>© {new Date().getFullYear()} {company}</span>
           <span>Inventory and sales platform</span>
         </div>
       </aside>
@@ -84,7 +86,7 @@ export default function Login() {
         <div className="flex items-center justify-between">
           <div className="hidden items-center gap-2.5 lg:flex lg:invisible">
             <BrandMark className="h-9 w-9" />
-            <span className="text-sm font-semibold tracking-tight text-slate-900">Shukuriyya</span>
+            <span className="text-sm font-semibold tracking-tight text-slate-900">{company}</span>
           </div>
           <div className="ml-auto flex items-center gap-3">
             {mode === 'signin' && (
@@ -103,7 +105,7 @@ export default function Login() {
               <div className="rounded-[1.7rem] bg-ink-900 p-1.5 shadow-[0_18px_40px_-14px_rgb(11_58_115/0.55)] ring-1 ring-black/10">
                 <BrandMark large className="h-32 w-32 !rounded-[1.25rem] sm:h-36 sm:w-36" />
               </div>
-              <p className="mt-4 text-lg font-bold tracking-tight text-slate-900">Shukuriyya</p>
+              <p className="mt-4 text-lg font-bold tracking-tight text-slate-900">{company}</p>
               <p className="text-xs text-slate-500">Inventory and sales platform</p>
             </div>
             {mode === 'signin' ? (
@@ -111,7 +113,7 @@ export default function Login() {
                 <div className="text-center lg:text-left">
                   <p className="flex items-center justify-center gap-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-brand-600 lg:justify-start"><Lock className="h-3.5 w-3.5" /> Secure sign in</p>
                   <h1 className="mt-3 text-[1.75rem] font-bold tracking-tight text-slate-900">Welcome back</h1>
-                  <p className="mt-1.5 text-sm text-slate-500">Sign in to your Shukuriyya workspace to continue.</p>
+                  <p className="mt-1.5 text-sm text-slate-500">Sign in to your {company} workspace to continue.</p>
                 </div>
 
                 {idleOut && !error && <p role="status" className="flex gap-2.5 rounded-xl border border-amber-100 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800"><TimerReset className="mt-0.5 h-4 w-4 shrink-0" /> You were signed out after 3 minutes without activity, to keep your records safe. Please sign in again.</p>}
@@ -149,7 +151,7 @@ export default function Login() {
                   {busy ? 'Signing in…' : <>Sign in <ArrowRight className="h-4 w-4" /></>}
                 </button>
 
-                <div className="flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-slate-200" />New to Shukuriyya?<span className="h-px flex-1 bg-slate-200" /></div>
+                <div className="flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-slate-200" />New to {company}?<span className="h-px flex-1 bg-slate-200" /></div>
 
                 <p className="flex gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-[0.8rem] leading-relaxed text-slate-500">
                   <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
