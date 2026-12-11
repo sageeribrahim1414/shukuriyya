@@ -48,7 +48,7 @@ empty tables, so it is safe to re-run. and the table permissions that newer Supa
    Variables** add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the same two public values as in `.env.local`), for
    Production and Preview, then deploy. If you add or change them later, redeploy so the site picks them up.
 3. GitHub → **Settings → Secrets and variables → Actions:** add `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_DB_URL`
-   (see [BACKUP.md](BACKUP.md)), then run the "Nightly backup and keep-alive" workflow once and check both jobs are green.
+   (see [BACKUP.md](BACKUP.md)), then run the "Backup (every 3 days) and keep-alive" workflow once and check both jobs are green.
    This also stops Supabase's free plan from pausing the project for inactivity.
 
 ## 6. Check it works

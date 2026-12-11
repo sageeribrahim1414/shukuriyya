@@ -57,25 +57,27 @@ export default function Login() {
     <div className="grid min-h-full bg-white lg:grid-cols-[1fr_1fr]">
       {/* ---------- brand panel (large screens) ---------- */}
       <aside className="relative hidden overflow-hidden bg-ink-900 text-white lg:flex lg:flex-col lg:items-center lg:justify-between lg:px-12 lg:py-10">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_0%,rgb(42_120_214/0.38),transparent_70%),radial-gradient(50%_40%_at_50%_100%,rgb(14_165_233/0.22),transparent_70%)]" />
-        <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:22px_22px]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_0%,rgb(26_148_134/0.42),transparent_70%),radial-gradient(50%_40%_at_50%_100%,rgb(251_191_36/0.16),transparent_70%)]" />
+        {/* a drawing-board grid, fading towards the bottom, with a hazard stripe along the foot of the panel */}
+        <div className="pointer-events-none absolute inset-0 opacity-[0.09] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:44px_44px] [mask-image:linear-gradient(180deg,#000,transparent_85%)]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-[repeating-linear-gradient(135deg,#fbbf24_0_18px,transparent_18px_36px)] opacity-90" />
 
         <div />
         <div className="relative flex w-full max-w-lg flex-col items-center text-center">
-          <div className="rounded-[2.2rem] bg-white/10 p-2.5 shadow-[0_24px_60px_-12px_rgb(0_0_0/0.55)] ring-1 ring-white/15">
+          <div className="rounded-[2.2rem] bg-white/10 p-2.5 shadow-[0_24px_60px_-12px_rgb(0_0_0/0.55)] ring-1 ring-amber-300/30">
             <BrandMark large className="h-60 w-60 !rounded-[1.7rem] xl:h-72 xl:w-72" />
           </div>
           <h2 className="mt-10 text-4xl font-semibold leading-[1.15] tracking-tight">
             Stock, sales and money,
-            <span className="block bg-gradient-to-r from-sky-300 to-cyan-200 bg-clip-text text-transparent">managed end to end.</span>
+            <span className="block bg-gradient-to-r from-amber-200 to-brand-200 bg-clip-text text-transparent">managed end to end.</span>
           </h2>
-          <ul className="mt-9 grid w-full grid-cols-3 gap-3 text-xs text-slate-200">
-            <Chip icon={<ShieldCheck className="h-5 w-5 text-sky-300" />}>Private, role-based access</Chip>
-            <Chip icon={<PackageCheck className="h-5 w-5 text-sky-300" />}>Live stock and sales</Chip>
-            <Chip icon={<History className="h-5 w-5 text-sky-300" />}>Every action recorded</Chip>
+          <ul className="mt-9 grid w-full grid-cols-3 gap-3 text-xs text-white/85">
+            <Chip icon={<ShieldCheck className="h-5 w-5 text-amber-300" />}>Private, role-based access</Chip>
+            <Chip icon={<PackageCheck className="h-5 w-5 text-amber-300" />}>Live stock and sales</Chip>
+            <Chip icon={<History className="h-5 w-5 text-amber-300" />}>Every action recorded</Chip>
           </ul>
         </div>
-        <div className="relative flex w-full items-center justify-between text-xs text-slate-400">
+        <div className="relative flex w-full items-center justify-between text-xs text-white/55">
           <span>© {new Date().getFullYear()} {company}</span>
           <span>Inventory and sales platform</span>
         </div>
@@ -102,7 +104,7 @@ export default function Login() {
           <div className="rise w-full max-w-[26rem]">
             {/* phones and tablets have no brand panel, so the logo leads the page instead */}
             <div className="mb-7 flex flex-col items-center text-center lg:hidden">
-              <div className="rounded-[1.7rem] bg-ink-900 p-1.5 shadow-[0_18px_40px_-14px_rgb(11_58_115/0.55)] ring-1 ring-black/10">
+              <div className="rounded-[1.7rem] bg-ink-900 p-1.5 shadow-[0_18px_40px_-14px_rgb(10_35_33/0.6)] ring-1 ring-black/10">
                 <BrandMark large className="h-32 w-32 !rounded-[1.25rem] sm:h-36 sm:w-36" />
               </div>
               <p className="mt-4 text-lg font-bold tracking-tight text-slate-900">{company}</p>

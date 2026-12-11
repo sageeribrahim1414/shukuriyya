@@ -1,4 +1,4 @@
-# Backups: a button in the app, plus an automatic nightly copy
+# Backups: a button in the app, plus an automatic copy every 3 days
 
 ## 1. The Backup button (Settings → Backup)
 A Super Admin (or anyone given the permission **Download a backup** in Roles & Permissions) opens **Settings → Backup** and presses **Download backup**. In under a minute the browser saves one file, `shukuriyya-backup-<date>-<time>.json.gz`, in the Downloads folder. It contains every record: sales, purchases, payments, customers, suppliers, items, stock, expenses, staff profiles, roles, settings, SMS settings and the audit trail.
@@ -16,16 +16,16 @@ node restore-backup.js --file=<the file> --target=supabase --confirm-restore --r
 ```
 The restore replaces everything in ONE all-or-nothing step, writes a safety copy of whatever was there first, refuses a damaged or incomplete file, and finishes by checking that every table holds exactly what the file says. The restore tool was proven on a live system with over ten thousand records: restored into an empty database, every table matched value by value. Its end-to-end test (`scripts/migrate/to-port/test-backup.mjs`) needs sample data and is waiting to be ported.
 
-## 2. The automatic nightly copy (below)
+## 2. The automatic copy every 3 days (below)
 
 ## What happens
-Every night at 02:30 (Nigerian time) GitHub runs the "Nightly backup and keep-alive" job (`.github/workflows/backup.yml`):
+Every 3rd day of the month at 02:30 (Nigerian time: the 1st, 4th, 7th and so on) GitHub runs the "Backup (every 3 days) and keep-alive" job (`.github/workflows/backup.yml`). GitHub counts the days from the 1st, so the gap from the 31st to the 1st is one day. You can also run it by hand from the Actions tab at any time:
 
 1. It checks that the repository is **private** and stops if it is not (the backup contains customer and sales records).
-2. (A separate part of the same file, `keep-alive`, runs twice a day, at 02:30 and 14:30 Nigerian time.) It asks the database a real question, the same public one the website's front page asks, and fails loudly if the database does not answer. This replaced an older ping that read an address Supabase no longer lets the public key read: it got a refusal (HTTP 401) every time and so did not count as activity.
+2. (A separate part of the same file, `keep-alive`, runs every day, at about 14:30 Nigerian time, and also with each backup.) It asks the database a real question, the same public one the website's front page asks, and fails loudly if the database does not answer. This replaced an older ping that read an address Supabase no longer lets the public key read: it got a refusal (HTTP 401) every time and so did not count as activity.
 3. It copies **all business data** (every table: sales, payments, customers, suppliers, items, stock, expenses, staff profiles and roles, the audit trail, settings) into one file named `shukuriyya-backup-<date>`.
 4. It opens that file again and refuses to finish if the main tables are missing.
-5. It keeps the file for **30 days** (the last 30 nightly copies).
+5. It keeps the file for **90 days** (about the last 30 copies).
 
 The backup file never goes into the code. It is stored as a private "artifact" of the job run, which only people with access to the private repository can download. The three keys the job needs are kept in GitHub's secret store, which never shows them again, not even to you, and hides them in the job logs.
 
@@ -38,7 +38,7 @@ GitHub → your repository `shukuriyya-inv` → **Settings** → **Secrets and v
 | `SUPABASE_ANON_KEY` | the line `VITE_SUPABASE_ANON_KEY=...` (only the part after the `=`) |
 | `SUPABASE_DB_URL` | the line `SUPABASE_DB_URL=...` (only the part after the `=`, starting with `postgresql://`) |
 
-Then **Actions** tab → "Nightly backup and keep-alive" → **Run workflow** → wait about two minutes. A green tick means it works; open the run and, under **Artifacts**, you will see `shukuriyya-backup-…`. From then on it runs by itself every night.
+Then **Actions** tab → "Backup (every 3 days) and keep-alive" → **Run workflow** → wait about two minutes. A green tick means it works; open the run and, under **Artifacts**, you will see `shukuriyya-backup-…`. From then on it runs by itself every night.
 
 Make sure the repository stays **private** (Settings → General → Danger Zone → shows "Change visibility"; it should say Private).
 

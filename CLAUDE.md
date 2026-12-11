@@ -28,7 +28,7 @@ This project started as a clean copy of an earlier client's system; nothing of t
   `restore-backup.js`, `test-money.js` + `test-staff.js` (pass on an empty database), `to-port/` (tests that need
   sample data).
 - `docs/NEW_CLIENT_SETUP.md` how this system is stood up; `docs/BACKUP.md` backups and keep-alive.
-- `.github/workflows/backup.yml` nightly backup and a twice-daily keep-alive (stops Supabase pausing the project).
+- `.github/workflows/backup.yml` backup every 3 days and a daily keep-alive (stops Supabase pausing the project).
 
 ## Facts worth knowing
 - Money is changed only by database functions (`save_sale` etc.), one at a time under an advisory lock; the browser
@@ -37,6 +37,9 @@ This project started as a clean copy of an earlier client's system; nothing of t
 - The company name and logo come from Company Profile and show on the sign-in page, sidebar, top bar, landing page, printed
   documents and the browser tab icon. They are read through the public `public_site_info()` function (`src/landing/publicInfo.ts`,
   `useBrand()`); `public/logo*.webp` is only the placeholder shown until a logo is uploaded.
+- Look: pine-teal brand with amber accents on warm stone (light) or a lighter graphite (dark). All colours are tokens at the top
+  of `src/index.css` (`brand-*`, `ink-*`, page, and the `html.dark` block); change them there, not per page. The landing page has
+  its own palette in `src/landing/landing.css`. Printed documents keep their own colours.
 - Old tabs keep old code: `UpdateNotice` offers a refresh when a new version is published.
 
 ## Open work

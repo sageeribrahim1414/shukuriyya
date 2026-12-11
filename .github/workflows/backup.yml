@@ -1,7 +1,9 @@
-name: Nightly backup and keep-alive
+name: Backup (every 3 days) and keep-alive
 
-# (1) Twice a day: a real question to the database so the free Supabase project is never paused for inactivity.
-# (2) Every night: a full backup of the business data, kept for 30 days as a downloadable file.
+# (1) Every day: a real question to the database so the free Supabase project is never paused for inactivity.
+# (2) Every 3rd day of the month (1st, 4th, 7th ... 28th, 31st): a full backup of the business data, kept for 90 days
+#     (about 30 copies) as a downloadable file. Note GitHub counts the days from the 1st, so the gap between the 31st and the
+#     1st of the next month is one day instead of three.
 # Needs three repository secrets (Settings > Secrets and variables > Actions):
 #   SUPABASE_DB_URL     the same postgresql:// session-pooler string used in .env.local
 #   SUPABASE_URL        https://<project-ref>.supabase.co
@@ -9,8 +11,8 @@ name: Nightly backup and keep-alive
 
 on:
   schedule:
-    - cron: '30 1 * * *'     # 01:30 UTC every night (02:30 in Nigeria): keep-alive + backup
-    - cron: '30 13 * * *'    # 13:30 UTC every day: a second keep-alive, in case a night run is ever skipped
+    - cron: '30 1 */3 * *'   # 01:30 UTC (02:30 in Nigeria) every 3rd day: backup + keep-alive
+    - cron: '30 13 * * *'    # 13:30 UTC every day: keep-alive only
   workflow_dispatch:         # lets you run it by hand to test
 
 permissions:
@@ -18,7 +20,7 @@ permissions:
 
 jobs:
   # The free Supabase plan pauses a project that sees no activity for a week. This asks the database a real question
-  # (the same public one the website's front page asks: the shop's name and phone number), twice a day, so that never happens.
+  # (the same public one the website's front page asks: the shop's name and phone number), every day, so that never happens.
   # It needs only the two public values SUPABASE_URL and SUPABASE_ANON_KEY and runs even if the backup below cannot.
   keep-alive:
     runs-on: ubuntu-latest
@@ -40,7 +42,7 @@ jobs:
           exit 1
 
   backup:
-    # the midday run only keeps the database awake; the backup is taken at night and when run by hand
+    # the daily midday run only keeps the database awake; the backup is taken every 3rd day and when run by hand
     if: github.event.schedule != '30 13 * * *'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -99,5 +101,5 @@ jobs:
         with:
           name: shukuriyya-backup-${{ env.STAMP }}
           path: shukuriyya-*.dump
-          retention-days: 30
+          retention-days: 90
           if-no-files-found: error

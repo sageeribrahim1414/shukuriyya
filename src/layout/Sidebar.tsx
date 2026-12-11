@@ -6,9 +6,9 @@ import { useAuth } from '../auth/useAuth'
 import { BrandMark } from '../components/Brand'
 import { useBrand } from '../landing/publicInfo'
 
-const linkBase = 'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.8125rem] font-medium transition-colors'
+const linkBase = 'relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.8125rem] font-medium transition-colors'
 const linkIdle = 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-const linkActive = 'bg-brand-600 text-white shadow-brand'
+const linkActive = 'bg-brand-600 text-white shadow-brand before:absolute before:-left-2 before:top-2.5 before:bottom-2.5 before:w-1 before:rounded-full before:bg-amber-400'
 
 function Group({ item, leaves, onNavigate }: { item: MenuItem; leaves: MenuLeaf[]; onNavigate: () => void }) {
   const { pathname } = useLocation()
@@ -72,7 +72,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
       <div onClick={onClose} className={`fixed inset-0 z-30 bg-black/50 backdrop-blur-[1px] transition-opacity lg:hidden ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`} aria-hidden="true" />
 
       <aside
-        className={`no-print fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-200/80 bg-white transition-transform duration-200 lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`no-print fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-200/80 bg-white sidebar-surface transition-transform duration-200 lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}
         aria-label="Main navigation"
       >
         <div className="flex shrink-0 items-center justify-between px-5 pb-3 pt-5">
@@ -80,7 +80,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
             <BrandMark className="h-10 w-10" />
             <div className="leading-tight">
               <p className="text-[1.05rem] font-bold tracking-tight text-brand-700">{company}</p>
-              <p className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-slate-400">Inventory</p>
+              <p className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-amber-600">Inventory</p>
             </div>
           </div>
           <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 lg:hidden" aria-label="Close menu">
@@ -89,7 +89,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
         </div>
 
         {name && (
-          <div className="mx-4 mb-2 flex items-center gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5">
+          <div className="mx-4 mb-2 flex items-center gap-3 rounded-xl border border-slate-200/80 bg-brand-50/60 px-3 py-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">{name.charAt(0).toUpperCase()}</span>
             <div className="min-w-0 flex-1 leading-tight">
               <p className="truncate text-[0.8125rem] font-semibold text-slate-800">{name}</p>

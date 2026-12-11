@@ -1,5 +1,5 @@
 """Makes the web-sized logo files in public/.
-   python scripts/make-logo.py                 -> neutral placeholder (a rounded square with the letter S)
+   python scripts/make-logo.py                 -> neutral placeholder (a pine rounded square with an amber letter S)
    python scripts/make-logo.py <logo image>    -> the four sizes from your own logo image
 
 The placeholder is only a stand-in. In the running system the company logo is uploaded under Settings > Company Profile
@@ -16,14 +16,14 @@ if len(sys.argv) > 1:
     sq = src.crop((left, top, left + side, top + side))
 else:
     big = 1280
-    sq = Image.new('RGB', (big, big), (30, 41, 59))                       # slate
+    sq = Image.new('RGB', (big, big), (10, 35, 33))                       # deep pine
     d = ImageDraw.Draw(sq)
-    d.rounded_rectangle((120, 120, big - 120, big - 120), radius=220, outline=(148, 163, 184), width=18)
+    d.rounded_rectangle((120, 120, big - 120, big - 120), radius=220, outline=(251, 191, 36), width=18)
     try:
         font = ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf', 720)
     except OSError:
         font = ImageFont.load_default(size=720)
-    d.text((big / 2, big / 2 + 20), 'S', font=font, fill=(255, 255, 255), anchor='mm')
+    d.text((big / 2, big / 2 + 20), 'S', font=font, fill=(251, 191, 36), anchor='mm')
 
 out = 'public/'
 sq.resize((640, 640), Image.LANCZOS).save(out + 'logo.webp', quality=88, method=6)   # login page
