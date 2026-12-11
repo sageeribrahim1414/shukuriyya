@@ -1,7 +1,7 @@
 # Shukuriyya Inventory
 
 Inventory, POS, purchasing and accounting app for Shukuriyya (building materials).
-Netlify (frontend) + Supabase (Postgres, Auth, Storage).
+Vercel (frontend) + Supabase (Postgres, Auth, Storage).
 
 New here? Start with [docs/NEW_CLIENT_SETUP.md](docs/NEW_CLIENT_SETUP.md): it takes a brand-new Supabase project to a
 working system. Backups: [docs/BACKUP.md](docs/BACKUP.md).

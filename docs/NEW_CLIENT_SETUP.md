@@ -1,13 +1,13 @@
 # Setting up Shukuriyya from a new, empty Supabase project
 
 Everything here is done by you (the owner). Never paste passwords or keys into chat: they only ever go into
-`.env.local` on your computer, the GitHub secrets page and the Netlify settings page.
+`.env.local` on your computer, the GitHub secrets page and the Vercel settings page.
 
 ## 1. Supabase (the database and sign-in)
 1. Create a new project (supabase.com). Pick a region near the shop and set a strong database password; keep it safe.
 2. **Authentication → Sign In / Providers → Email:** turn **"Allow new users to sign up" OFF** (staff are created from inside
    the system; there is no public sign-up). Leave "Confirm email" as you prefer.
-3. **Authentication → URL Configuration:** set **Site URL** to the live address (for example `https://shukuriyya.netlify.app`,
+3. **Authentication → URL Configuration:** set **Site URL** to the live address (for example `https://shukuriyya.vercel.app`,
    later your own domain) and add it under Redirect URLs. Add `http://localhost:5173` while developing.
 4. **Connect** (top bar) → copy three things into `.env.local` (copy `.env.example` first):
    - `VITE_SUPABASE_URL` (Project URL)
@@ -40,12 +40,13 @@ empty tables, so it is safe to re-run. and the table permissions that newer Supa
 - **Settings → Site:** currency, date format, the public landing page on/off.
 - Roles and permissions, categories, brands, units, items, customers and suppliers.
 
-## 5. GitHub and Netlify
+## 5. GitHub and Vercel
 1. Create a new **private** GitHub repository. In this folder: `git remote add origin <its address>` then `git push -u origin main`.
    Run `node scripts/check-secrets.mjs` first; it must pass.
-2. Netlify: **Add new site → Import from Git**, pick the repository. Build command `npm run build`, publish directory `dist`
-   (already in `netlify.toml`). Under **Site settings → Environment variables** add `VITE_SUPABASE_URL` and
-   `VITE_SUPABASE_ANON_KEY` (the same two public values as in `.env.local`), then redeploy.
+2. Vercel: **Add New → Project → Import** the GitHub repository. The framework (Vite), build command and output folder, the
+   single-page redirect and the security headers are already in `vercel.json`. Before the first deploy, under **Environment
+   Variables** add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the same two public values as in `.env.local`), for
+   Production and Preview, then deploy. If you add or change them later, redeploy so the site picks them up.
 3. GitHub → **Settings → Secrets and variables → Actions:** add `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_DB_URL`
    (see [BACKUP.md](BACKUP.md)), then run the "Nightly backup and keep-alive" workflow once and check both jobs are green.
    This also stops Supabase's free plan from pausing the project for inactivity.

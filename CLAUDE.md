@@ -1,7 +1,7 @@
 # Shukuriyya: project notes for Claude
 
 Inventory, POS, purchasing and accounting system for **Shukuriyya**, a building-materials business in Nigeria.
-React + Vite + TypeScript + Tailwind frontend (Netlify), Supabase (Postgres + Auth + Storage) backend.
+React + Vite + TypeScript + Tailwind frontend (Vercel), Supabase (Postgres + Auth + Storage) backend.
 This project started as a clean copy of an earlier client's system; nothing of that client's data or keys is in it.
 
 ## Standing rules (the owner's, carried over from the earlier project; ask if any differ for this client)
@@ -10,7 +10,7 @@ This project started as a clean copy of an earlier client's system; nothing of t
 - No public sign-up (it is switched off in Supabase). Staff are created from Users & Roles.
 - Selling beyond stock is allowed.
 - Never ask for, print or paste passwords, database strings or keys in chat. Keys live only in `.env.local`
-  (git-ignored), GitHub secrets and Netlify settings.
+  (git-ignored), GitHub secrets and Vercel settings.
 - The `service_role` / secret key must never be used in, or appear in, the browser code or this repository.
 - `node scripts/check-secrets.mjs` must pass before any push. Only the public anon key may be in the site.
 - No Docker. Windows machine; Postgres for local tests runs natively (port 5433 by convention).
