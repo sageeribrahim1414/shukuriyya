@@ -57,6 +57,11 @@ empty tables, so it is safe to re-run. and the table permissions that newer Supa
   then run the tests with the same `PG_URL`. Everything runs inside a transaction that is rolled back.
 - Settings → Backup → **Download backup** once the first real records exist.
 
+## After running tests on a real project
+Tests roll back their records, but a rolled-back insert still uses up a number, so the first real sale or customer would get
+a code like SL0045 instead of SL0001. Run `node reset-counters.js --target=supabase` (in `scripts/migrate`) once, before real
+use: it only moves counters to just after the highest existing record and changes no data.
+
 ## Known to-dos for this copy
 - The public landing page still has the earlier business's wording (it is being rewritten for building materials).
 - The sign-in page, sidebar and browser tab use the logo files in `public/` (a neutral "S" placeholder; replace with

@@ -1,11 +1,11 @@
 // Static check: everything the web app asks the database for must exist.
-//   node check-api.mjs            (uses the private local copy, which has the same schema as Supabase)
+//   node check-api.mjs --target=local|supabase   (the schema is the same on both)
 // Looks at src/**/*.ts(x): tables in .from('x'), their selected columns, filter columns, rpc('fn', {args}),
 // the tables and functions named in docConfigs, and every permission key used by pages and the menu.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { connectPg } from './lib.js'
+import { connectPg, parseTarget } from './lib.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const src = path.resolve(here, '../../src')
@@ -13,7 +13,7 @@ const files = []
 ;(function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) { if (f.name !== 'dev') walk(p) } else if (/\.tsx?$/.test(f.name)) files.push(p) } })(src)
 const text = new Map(files.map((f) => [f, fs.readFileSync(f, 'utf8')]))
 
-const c = await connectPg('local')
+const c = await connectPg(parseTarget(process.argv))
 const cols = new Map()
 for (const r of (await c.query(`select table_name, column_name from information_schema.columns where table_schema='public'`)).rows) {
   if (!cols.has(r.table_name)) cols.set(r.table_name, new Set())
