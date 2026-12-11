@@ -1,0 +1,9 @@
+{
+  "name": "shukuriyya-migrate",
+  "private": true,
+  "type": "module",
+  "description": "Database tools: apply the migrations, create the first admin, restore a backup, and the automated checks.",
+  "dependencies": {
+    "pg": "^8.13.0"
+  }
+}

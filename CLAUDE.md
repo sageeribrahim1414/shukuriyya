@@ -1,0 +1,45 @@
+# Shukuriyya: project notes for Claude
+
+Inventory, POS, purchasing and accounting system for **Shukuriyya**, a building-materials business in Nigeria.
+React + Vite + TypeScript + Tailwind frontend (Netlify), Supabase (Postgres + Auth + Storage) backend.
+This project started as a clean copy of an earlier client's system; nothing of that client's data or keys is in it.
+
+## Standing rules (the owner's, carried over from the earlier project; ask if any differ for this client)
+- English only. Naira (₦). Printing: A4 and 80 mm receipts.
+- Keep the original menus, labels and routes unless the owner asks for a change.
+- No public sign-up (it is switched off in Supabase). Staff are created from Users & Roles.
+- Selling beyond stock is allowed.
+- Never ask for, print or paste passwords, database strings or keys in chat. Keys live only in `.env.local`
+  (git-ignored), GitHub secrets and Netlify settings.
+- The `service_role` / secret key must never be used in, or appear in, the browser code or this repository.
+- `node scripts/check-secrets.mjs` must pass before any push. Only the public anon key may be in the site.
+- No Docker. Windows machine; Postgres for local tests runs natively (port 5433 by convention).
+- Ask before anything destructive on the real database (restore with `--replace`, deleting data). Tests on the
+  real database run only in rolled-back transactions.
+- Do not create accounts or enter real credentials on production.
+- Test before saying something works; report failures plainly.
+
+## Where things are
+- `src/` app code. `src/config/menu.ts` menu, `src/config/permissions.ts` permission keys, `src/landing/` public page.
+- `supabase/migrations/` numbered SQL: structure, row-level security, money functions, audit, backup, and
+  `20261211000100_starter_data.sql` (starter lists and settings, only into empty tables).
+- `scripts/migrate/` database tools: `apply.js` (migrations), `bootstrap-admin.js` (first Super Admin),
+  `restore-backup.js`, `test-money.js` + `test-staff.js` (pass on an empty database), `to-port/` (tests that need
+  sample data).
+- `docs/NEW_CLIENT_SETUP.md` how this system is stood up; `docs/BACKUP.md` backups and keep-alive.
+- `.github/workflows/backup.yml` nightly backup and a twice-daily keep-alive (stops Supabase pausing the project).
+
+## Facts worth knowing
+- Money is changed only by database functions (`save_sale` etc.), one at a time under an advisory lock; the browser
+  never writes money tables directly. Row Level Security is on every table.
+- Settings → Company Profile saves company row 1; Settings → Site saves site-settings row 1 (both created by the starter data).
+- The logo uploaded in Company Profile shows on printed documents; sign-in page, sidebar and tab icon use `public/logo*.webp`
+  (placeholder). Making the uploaded logo appear everywhere is a planned improvement.
+- Old tabs keep old code: `UpdateNotice` offers a refresh when a new version is published.
+
+## Open work
+1. Rewrite the public landing page (`src/landing/`) for building materials (it still carries the earlier business's water wording).
+2. Make the logo uploaded in Company Profile appear on the sign-in page, sidebar, landing page and browser tab.
+3. Port the tests in `scripts/migrate/to-port/` (needs a sample-data fixture).
+4. Default roles (Manager, Cashier, etc.) are not seeded: only Super Admin exists; decide the roles the client needs.
+5. Mock data in `src/dev/mockApi.ts` (preview mode only) still has water-business sample items.

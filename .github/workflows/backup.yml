@@ -1,0 +1,103 @@
+name: Nightly backup and keep-alive
+
+# (1) Twice a day: a real question to the database so the free Supabase project is never paused for inactivity.
+# (2) Every night: a full backup of the business data, kept for 30 days as a downloadable file.
+# Needs three repository secrets (Settings > Secrets and variables > Actions):
+#   SUPABASE_DB_URL     the same postgresql:// session-pooler string used in .env.local
+#   SUPABASE_URL        https://<project-ref>.supabase.co
+#   SUPABASE_ANON_KEY   the public (anon / publishable) key
+
+on:
+  schedule:
+    - cron: '30 1 * * *'     # 01:30 UTC every night (02:30 in Nigeria): keep-alive + backup
+    - cron: '30 13 * * *'    # 13:30 UTC every day: a second keep-alive, in case a night run is ever skipped
+  workflow_dispatch:         # lets you run it by hand to test
+
+permissions:
+  contents: read
+
+jobs:
+  # The free Supabase plan pauses a project that sees no activity for a week. This asks the database a real question
+  # (the same public one the website's front page asks: the shop's name and phone number), twice a day, so that never happens.
+  # It needs only the two public values SUPABASE_URL and SUPABASE_ANON_KEY and runs even if the backup below cannot.
+  keep-alive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Ask the database a question
+        env:
+          URL: ${{ secrets.SUPABASE_URL }}
+          KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "::error::Repository secrets SUPABASE_URL and SUPABASE_ANON_KEY are needed (see the comment at the top of this workflow)"; exit 1; fi
+          for try in 1 2 3; do
+            code=$(curl -s -m 30 -o answer.json -w "%{http_code}" -X POST "$URL/rest/v1/rpc/public_site_info" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}') || code=000
+            echo "try $try: database answered HTTP $code"
+            if [ "$code" = "200" ] && grep -q '"company_name"' answer.json; then echo "The database is awake."; exit 0; fi
+            sleep 20
+          done
+          echo "::error::The database did not answer. If the project was paused, open the Supabase dashboard and press Restore."
+          exit 1
+
+  backup:
+    # the midday run only keeps the database awake; the backup is taken at night and when run by hand
+    if: github.event.schedule != '30 13 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # The backup holds customer and sales records. A backup file kept in a public repository could be downloaded by anyone,
+      # so this job refuses to run unless the repository is private.
+      - name: Refuse to run in a public repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          private=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)
+          if [ "$private" != "true" ]; then
+            echo "::error::This repository is public. Make it private (Settings > General > Danger Zone) before backups can run."
+            exit 1
+          fi
+
+      - name: Check the secret is set
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$DB" ]; then echo "::error::Repository secret SUPABASE_DB_URL is missing (see the comment at the top of this workflow)"; exit 1; fi
+
+      - name: Install the PostgreSQL 17 client
+        run: |
+          sudo apt-get install -y curl ca-certificates gnupg >/dev/null
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -sSf -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(. /etc/os-release && echo $VERSION_CODENAME)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Dump the data
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          # split the connection string leniently (passwords with @ or $ in them are fine)
+          python3 scripts/db_url_to_env.py "$DB" > "$RUNNER_TEMP/pgenv"
+          while IFS= read -r line; do export "$line"; done < "$RUNNER_TEMP/pgenv"
+          rm -f "$RUNNER_TEMP/pgenv"
+          echo "::add-mask::$PGPASSWORD"
+          stamp=$(date -u +%Y%m%d-%H%M)
+          # public = every business table; app_private = the few system settings the app needs (e.g. the old-system audit cut-off date)
+          pg_dump --schema=public --schema=app_private --no-owner --no-privileges --format=custom --file="shukuriyya-$stamp.dump"
+          ls -l shukuriyya-*.dump
+          # prove the file is readable and holds the main tables
+          pg_restore --list "shukuriyya-$stamp.dump" | grep -c "TABLE DATA" | xargs echo "tables in the backup:"
+          for t in "public db_sales" "public db_customers" "public db_items" "public audit_log" "app_private app_settings"; do
+            pg_restore --list "shukuriyya-$stamp.dump" | grep -q "TABLE DATA $t " || { echo "::error::The backup does not contain $t"; exit 1; }
+          done
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+
+      - name: Keep the backup file
+        uses: actions/upload-artifact@v4
+        with:
+          name: shukuriyya-backup-${{ env.STAMP }}
+          path: shukuriyya-*.dump
+          retention-days: 30
+          if-no-files-found: error
