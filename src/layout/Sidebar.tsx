@@ -78,7 +78,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
             <BrandMark className="h-10 w-10" />
             <div className="leading-tight">
               <p className="text-[1.05rem] font-bold tracking-tight text-brand-700">Shukuriyya</p>
-              <p className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-slate-400">Table Water</p>
+              <p className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-slate-400">Inventory</p>
             </div>
           </div>
           <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 lg:hidden" aria-label="Close menu">

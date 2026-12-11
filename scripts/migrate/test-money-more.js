@@ -53,7 +53,7 @@ export default async function more(ctx) {
   check('a user without return-delete rights cannot delete', await fails2(nobody, `SELECT public.delete_sales_returns(ARRAY[$1]::integer[])`, [rt.id], 'permission'), true)
   await run(retClerk, `SELECT public.delete_sales_returns(ARRAY[$1]::integer[])`, [rt.id])
   check('return deleted: stock back to 45, flag cleared, nothing owed', [await stock(it), (await q(`SELECT return_bit FROM public.db_sales WHERE id=$1`, [s1.id]))[0].return_bit, (await cdue()).r], [45, null, '0.00'])
-  const loose = await call(retClerk, 'save_sales_return', { customer_id: 1, items: [{ item_id: it, qty: 1, price: 100 }] })
+  const loose = await call(retClerk, 'save_sales_return', { customer_id: cust, items: [{ item_id: it, qty: 1, price: 100 }] })
   check('a return with no invoice (walk-in) works', [(await rrow(loose.id)).gt, await stock(it)], ['100.00', 46])
   check('return needs a customer', await fails2(retClerk, `SELECT public.save_sales_return($1::jsonb)`, [JSON.stringify({ items: [{ item_id: it, qty: 1, price: 100 }] })], 'customer'), true)
   await run(sup, `SELECT public.delete_sales_returns(ARRAY[$1]::integer[])`, [loose.id])

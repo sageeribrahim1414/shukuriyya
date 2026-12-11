@@ -35,7 +35,20 @@ export async function connectPg(target) {
     if (!url || !/^postgres(ql)?:\/\//.test(url)) {
       throw new Error('SUPABASE_DB_URL in .env.local is missing or is not a postgresql:// connection string.')
     }
-    cfg = { connectionString: url, ssl: { rejectUnauthorized: false } }
+    // Split by hand: the LAST @ ends the password, so a password containing @ (or other symbols) still works.
+    const rest = url.slice(url.indexOf('://') + 3)
+    const at = rest.lastIndexOf('@')
+    const cred = rest.slice(0, at)
+    const hostPart = rest.slice(at + 1)
+    const colon = cred.indexOf(':')
+    const hostPort = hostPart.split('/')[0]
+    const [host, port] = hostPort.split(':')
+    const dec = (v) => { try { return decodeURIComponent(v) } catch { return v } }
+    cfg = {
+      host, port: Number(port || 5432), database: (hostPart.split('/')[1] || 'postgres').split('?')[0],
+      user: dec(cred.slice(0, colon)), password: /%[0-9A-Fa-f]{2}/.test(cred.slice(colon + 1)) ? dec(cred.slice(colon + 1)) : cred.slice(colon + 1),
+      ssl: { rejectUnauthorized: false },
+    }
   }
   const client = new pg.Client(cfg)
   await client.connect()

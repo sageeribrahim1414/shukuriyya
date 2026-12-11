@@ -64,8 +64,8 @@ export default function Login() {
             <BrandMark large className="h-60 w-60 !rounded-[1.7rem] xl:h-72 xl:w-72" />
           </div>
           <h2 className="mt-10 text-4xl font-semibold leading-[1.15] tracking-tight">
-            Pure water, managed
-            <span className="block bg-gradient-to-r from-sky-300 to-cyan-200 bg-clip-text text-transparent">end to end.</span>
+            Stock, sales and money,
+            <span className="block bg-gradient-to-r from-sky-300 to-cyan-200 bg-clip-text text-transparent">managed end to end.</span>
           </h2>
           <ul className="mt-9 grid w-full grid-cols-3 gap-3 text-xs text-slate-200">
             <Chip icon={<ShieldCheck className="h-5 w-5 text-sky-300" />}>Private, role-based access</Chip>
