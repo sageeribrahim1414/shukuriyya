@@ -44,20 +44,21 @@ function Summary() {
       {error && <Alert>{error}</Alert>}
       {!d ? <div className="flex justify-center py-20 text-brand-500"><Spinner className="h-8 w-8" /></div> : (
         <div className={`space-y-5 ${loading ? 'opacity-60' : ''}`}>
-          <div className="grid gap-4 md:grid-cols-3">
-            <div className={`rounded-[var(--radius-card)] p-6 shadow-card md:col-span-1 ${Number(d.net_profit) >= 0 ? 'bg-gradient-to-br from-emerald-600 to-emerald-800' : 'bg-gradient-to-br from-red-600 to-red-800'} text-white`}>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <div className={`rounded-[var(--radius-card)] p-6 shadow-card ${Number(d.net_profit) >= 0 ? 'bg-gradient-to-br from-emerald-600 to-emerald-800' : 'bg-gradient-to-br from-red-600 to-red-800'} text-white`}>
               <p className="text-sm opacity-80">{Number(d.net_profit) >= 0 ? 'Net profit' : 'Net loss'}</p>
               <p className="mt-1 text-4xl font-semibold tracking-tight">{m(d.net_profit)}</p>
-              <p className="mt-2 text-xs opacity-80">Gross profit less tax and expenses</p>
+              <p className="mt-2 text-xs opacity-80">Gross profit less tax, expenses and damages</p>
             </div>
             <Stat label="Gross profit" value={m(d.gross_profit)} hint="Sales less cost of goods, after returns" />
             <Stat label="Expenses" value={m(d.expenses)} hint="Everything spent in the period" />
+            <Stat label="Damages" value={m(d.damages)} hint="Goods broken, spoiled or lost, at cost" />
           </div>
 
           <div className="grid gap-5 lg:grid-cols-2">
             <Section title="How the profit is worked out" rows={[
               ['Sales (item totals)', m(d.net_sales)], ['− Sales returned', m(d.returns)], ['− Cost of goods sold', m(d.cost_of_goods_sold)],
-              ['= Gross profit', m(d.gross_profit), true], ['− Tax collected (net of returns)', m(Number(d.sales_tax) - Number(d.sales_return_tax))], ['− Expenses', m(d.expenses)], ['= Net profit', m(d.net_profit), true],
+              ['= Gross profit', m(d.gross_profit), true], ['− Tax collected (net of returns)', m(Number(d.sales_tax) - Number(d.sales_return_tax))], ['− Expenses', m(d.expenses)], ['− Damages (loss of goods)', m(d.damages)], ['= Net profit', m(d.net_profit), true],
             ]} />
             <Section title={`Sales · ${Number(d.sales_count).toLocaleString()} invoices`} rows={[
               ['Sales total (before tax)', m(d.sales_total)], ['Tax', m(d.sales_tax)], ['Other charges', m(d.sales_other_charges)], ['Invoice discounts', m(d.sales_discount)], ['Received', m(d.sales_paid)], ['Still owed by customers', m(d.sales_due), true],

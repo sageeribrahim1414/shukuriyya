@@ -33,6 +33,7 @@ const Site = page(() => import('./pages/settings/Site'))
 const Backup = page(() => import('./pages/settings/Backup'))
 const Pos = page(() => import('./pages/pos/Pos'))
 const Expenses = page(() => import('./pages/expenses/Expenses'))
+const Damages = page(() => import('./pages/damages/Damages'))
 const ProfitLoss = page(() => import('./pages/reports/ProfitLoss'))
 const ReportRoute = page<{ id: string }>(() => import('./pages/reports/ReportRoute'))
 const AuditTrail = page(() => import('./pages/audit/AuditTrail'))
@@ -102,6 +103,8 @@ const BUILT: Record<string, ReactNode> = {
   '/reports/expired-items': report('expired-items'),
   '/expenses': <Expenses />,
   '/expenses/new': <Navigate to="/expenses?new=1" replace />,
+  '/damages': <Damages />,
+  '/damages/new': <Navigate to="/damages?new=1" replace />,
   '/sales': <DocListRoute doc="sale" />,
   '/sales/new': <DocFormRoute doc="sale" />,
   '/sales-returns': <DocListRoute doc="sales_return" />,

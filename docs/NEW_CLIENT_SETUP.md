@@ -21,7 +21,7 @@ cd scripts/migrate
 npm install
 node apply.js --target=supabase
 ```
-This applies every file in `supabase/migrations/` once, in order (19 files). The last three add the starter lists and settings
+This applies every file in `supabase/migrations/` once, in order (20 files). The last four add the starter lists and settings
 (Nigeria and its states, Naira, payment types, units, time zones, the company profile row and site settings). It only fills
 empty tables, so it is safe to re-run. and the table permissions that newer Supabase projects no longer give automatically (without them every screen would say "permission denied"; what each person may see is still decided by the row-level rules). The third lets the sign-in and landing pages show your company name and logo. Nothing else is created: no customers, items, sales or staff.
 
@@ -53,7 +53,7 @@ empty tables, so it is safe to re-run. and the table permissions that newer Supa
 
 ## 6. Check it works
 - `node test-money.js --target=local` and `node test-staff.js --target=local` (in `scripts/migrate`) prove the money rules
-  (118 checks) and staff sign-ins (41 checks); both also pass against the live Supabase project, rolled back. They need a throwaway local Postgres: create an empty database, run
+  (163 checks, including the Damages rules) and staff sign-ins (41 checks); both also pass against the live Supabase project, rolled back. They need a throwaway local Postgres: create an empty database, run
   `psql -f local-auth-stub.sql` on it, `PG_URL=postgresql://postgres@127.0.0.1:5433/<name> node apply.js --target=local`,
   then run the tests with the same `PG_URL`. Everything runs inside a transaction that is rolled back.
 - Settings → Backup → **Download backup** once the first real records exist.

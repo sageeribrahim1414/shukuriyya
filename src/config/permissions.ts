@@ -77,6 +77,7 @@ export const PERMISSION_GROUPS: PermGroup[] = [
       { key: 'expense_category_view', label: 'View categories' },
     ],
   },
+  { id: 'damages', title: 'Damages', hint: 'Recording a damage takes the quantity off stock and counts as a loss.', items: crud('damages') },
   { id: 'places', title: 'Places (countries & states)', items: crud('places') },
   {
     id: 'reports', title: 'Reports',

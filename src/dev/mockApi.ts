@@ -72,6 +72,11 @@ samples.db_expense = [
   { id: 138, expense_code: 'EX0138', category_id: 12, expense_date: '2026-10-20', expense_amt: 25000, expense_for: 'Diesel for generator', reference_no: '', note: 'weekly', created_by: 'Admin' },
   { id: 137, expense_code: 'EX0137', category_id: 13, expense_date: '2026-10-15', expense_amt: 120000, expense_for: 'Staff salary', reference_no: 'SAL-10', note: null, created_by: 'Admin' },
 ]
+samples.db_damages = [
+  { id: 3, damage_code: 'DM0003', damage_date: '2026-10-20', item_id: 19, qty: 12, unit_cost: 110, loss_amount: 1320, reason: 'Weather / water damage', note: 'store roof leak', created_by: 'Admin', db_items: { item_name: 'Table water 50cl (pack)', item_code: 'IT0019' } },
+  { id: 2, damage_code: 'DM0002', damage_date: '2026-10-14', item_id: 19, qty: 4, unit_cost: 110, loss_amount: 440, reason: 'Broken', note: null, created_by: 'Sample Manager', db_items: { item_name: 'Table water 50cl (pack)', item_code: 'IT0019' } },
+  { id: 1, damage_code: 'DM0001', damage_date: '2026-10-02', item_id: 19, qty: 2, unit_cost: 110, loss_amount: 220, reason: 'Theft / missing', note: null, created_by: 'Admin', db_items: { item_name: 'Table water 50cl (pack)', item_code: 'IT0019' } },
+]
 samples.db_expense_category = [{ id: 11, category_name: 'Repairs', status: 1 }, { id: 12, category_name: 'Fuel', status: 1 }, { id: 13, category_name: 'salary', status: 1 }]
 
 const months = ['2025-11','2025-12','2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10']
@@ -138,7 +143,9 @@ export function installMockApi() {
     if (table === 'rpc/list_staff') return json(staff)
     if (table === 'rpc/dashboard_summary') return json(dashboard)
     if (table === 'rpc/report_sales') return json(salesRep)
-    if (table === 'rpc/report_profit_loss') return json(plRep)
+    if (table === 'rpc/report_profit_loss') return json({ ...plRep, damages: 1980 })
+    if (table === 'rpc/damages_summary') return json({ loss: 1980, qty: 18, entries: 3 })
+    if (table === 'rpc/save_damage') return json(4)
     if (table === 'rpc/report_stock') return json({ count: 2, totals: { stock: 528, stock_value: 66906, items: 2 }, rows: [{ id: 19, code: 'IT0019', item: 'Table water 50cl (pack)', brand: '', category: 'Sachet Bags', purchase_price: 110, sales_price: 200, stock: 531, stock_value: 58410 }, { id: 4, code: 'IT0004', item: 'Bottle cap (carton)', brand: '', category: 'Sachet Bags', purchase_price: 50, sales_price: 80, stock: -3, stock_value: -150 }] })
     if (table === 'rpc/save_sale') return json({ id: 1591, code: 'SL1591', grand_total: 5250, paid_amount: 5250, change_return: 750 })
     if (table.startsWith('rpc/')) return json(null)

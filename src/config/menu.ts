@@ -4,6 +4,7 @@ import {
   MapPin,
   MessageSquare,
   Package,
+  PackageX,
   Settings,
   ShoppingBag,
   ShoppingCart,
@@ -92,6 +93,14 @@ export const MENU: MenuItem[] = [
       { label: 'New Expense', to: '/expenses/new', perms: ['expense_add'], phase: 3 },
       { label: 'Expenses List', to: '/expenses', perms: ['expense_view'], phase: 3 },
       { label: 'Expense Categories', to: '/expense-categories', perms: ['expense_category_view'], phase: 2 },
+    ],
+  },
+  {
+    label: 'Damages',
+    icon: PackageX,
+    children: [
+      { label: 'Log Damage', to: '/damages/new', perms: ['damages_add'], phase: 4 },
+      { label: 'Damages List', to: '/damages', perms: ['damages_view'], phase: 4 },
     ],
   },
   {

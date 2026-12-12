@@ -185,6 +185,8 @@ try {
   globalThis.__ctx = { sup, cashier, cashier2, nobody, item, item2, cust, tax10, run, tryAs, fails2, q, check, num, stock, attempt, c }
   const more = await import('./test-money-more.js').catch(() => null)
   if (more?.default) await more.default(globalThis.__ctx)
+  const dmg = await import('./test-damages.js')
+  await dmg.default(globalThis.__ctx)
 } catch (e) {
   fails.push(`TEST CRASHED: ${e.message}`)
 } finally {
