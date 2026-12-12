@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Globe, Save } from 'lucide-react'
+import { Globe, Receipt, Save } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import type { Row } from '../../lib/useResource'
 import { useAuth } from '../../auth/useAuth'
@@ -13,7 +13,14 @@ interface S {
   site_name: string; currency_id: string; currency_placement: string; timezone: string; date_format: string; time_format: string
   number_to_words: string; sales_discount: string; sales_invoice_format_id: string; sales_invoice_footer_text: string
   round_off: boolean; disable_tax: boolean; change_return: boolean; show_upi_code: boolean; landing_enabled: boolean
+  receipt_paper: string; receipt_show_logo: boolean; receipt_show_qr: boolean
 }
+
+const PAPERS = [
+  { id: 'a4', title: 'A4 (full page)', text: '210 × 297 mm. A full invoice on a normal printer.' },
+  { id: '80mm', title: '80 mm roll', text: 'The usual supermarket and counter printer. About 72 mm printable.' },
+  { id: '58mm', title: '58 mm roll', text: 'Small portable and mobile terminals. About 48 mm printable.' },
+]
 
 function Check({ checked, onChange, disabled, label, hint }: { checked: boolean; onChange: (v: boolean) => void; disabled: boolean; label: string; hint: string }) {
   return (
@@ -49,6 +56,7 @@ export default function Site() {
         number_to_words: d.number_to_words ?? 'Default', sales_discount: d.sales_discount != null ? String(d.sales_discount) : '',
         sales_invoice_format_id: String(d.sales_invoice_format_id ?? 1), sales_invoice_footer_text: d.sales_invoice_footer_text ?? '',
         round_off: d.round_off === 1, disable_tax: d.disable_tax === 1, change_return: d.change_return === 1, show_upi_code: d.show_upi_code === 1, landing_enabled: d.landing_enabled !== false,
+        receipt_paper: ['a4', '80mm', '58mm'].includes(d.receipt_paper) ? d.receipt_paper : '80mm', receipt_show_logo: d.receipt_show_logo === 1, receipt_show_qr: d.receipt_show_qr !== 0,
       })
       setCurrencies((b.data ?? []) as Row[])
       setZones([...new Set(((c.data ?? []) as Row[]).map((z) => String(z.timezone).trim()))])
@@ -69,6 +77,7 @@ export default function Site() {
       date_format: s.date_format, time_format: Number(s.time_format), number_to_words: s.number_to_words, sales_discount: disc,
       sales_invoice_format_id: Number(s.sales_invoice_format_id), sales_invoice_footer_text: s.sales_invoice_footer_text.trim() || null,
       round_off: s.round_off ? 1 : 0, disable_tax: s.disable_tax ? 1 : 0, change_return: s.change_return ? 1 : 0, show_upi_code: s.show_upi_code ? 1 : 0, landing_enabled: s.landing_enabled,
+      receipt_paper: s.receipt_paper, receipt_show_logo: s.receipt_show_logo ? 1 : 0, receipt_show_qr: s.receipt_show_qr ? 1 : 0,
     }).eq('id', 1)
     setBusy(false)
     if (err) return setError(err.message)
@@ -81,7 +90,7 @@ export default function Site() {
   if (loading) return <FullScreenLoader />
   if (!s) return <Alert>{error}</Alert>
   const set = (k: keyof S) => (e: { target: { value: string } }) => setS({ ...s, [k]: e.target.value })
-  const flag = (k: 'round_off' | 'disable_tax' | 'change_return' | 'show_upi_code' | 'landing_enabled') => (v: boolean) => setS({ ...s, [k]: v })
+  const flag = (k: 'round_off' | 'disable_tax' | 'change_return' | 'show_upi_code' | 'landing_enabled' | 'receipt_show_logo' | 'receipt_show_qr') => (v: boolean) => setS({ ...s, [k]: v })
 
   return (
     <form onSubmit={save} className="mx-auto max-w-4xl pb-24">
@@ -129,6 +138,25 @@ export default function Site() {
           <h3 className="text-sm font-semibold text-slate-900">Invoice</h3>
           <Field label="Invoice layout"><select className={inputCls} value={s.sales_invoice_format_id} disabled={!mayEdit} onChange={set('sales_invoice_format_id')}><option value="1">Default</option><option value="2">Format 2</option><option value="3">Format 3</option></select></Field>
           <Field label="Invoice footer text" hint="Printed at the bottom of every invoice, e.g. “Thank you for your patronage”."><textarea className={inputCls} rows={2} value={s.sales_invoice_footer_text} disabled={!mayEdit} onChange={set('sales_invoice_footer_text')} /></Field>
+        </Card>
+
+        <Card className="grid gap-4 p-5 sm:p-6">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900"><Receipt className="h-4 w-4 text-slate-400" /> Receipts</h3>
+          <Field label="Receipt paper size" hint="Used by the POS receipt, the “Receipt” button on a sale and the automatic print after a sale. You can still choose another size on the print screen for one print.">
+            <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Receipt paper size">
+              {PAPERS.map((p) => (
+                <label key={p.id} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 ${s.receipt_paper === p.id ? 'border-brand-500 bg-brand-50/60 ring-1 ring-brand-500' : 'border-slate-200 hover:bg-slate-50/60'} ${mayEdit ? '' : 'opacity-70'}`}>
+                  <input type="radio" name="receipt_paper" value={p.id} checked={s.receipt_paper === p.id} disabled={!mayEdit} onChange={() => setS({ ...s, receipt_paper: p.id })} className="mt-0.5 h-4 w-4 border-slate-300 text-brand-600" />
+                  <span><span className="block text-sm font-semibold text-slate-800">{p.title}</span><span className="block text-xs text-slate-500">{p.text}</span></span>
+                </label>
+              ))}
+            </div>
+          </Field>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Check checked={s.receipt_show_logo} onChange={flag('receipt_show_logo')} disabled={!mayEdit} label="Print the logo on small receipts" hint="Your Company Profile logo at the top of an 80 mm or 58 mm receipt, in black and white." />
+            <Check checked={s.receipt_show_qr} onChange={flag('receipt_show_qr')} disabled={!mayEdit} label="Print the invoice QR code" hint="A small QR code with the invoice number at the bottom of an 80 mm or 58 mm receipt." />
+          </div>
+          <p className="text-xs text-slate-500">The invoice footer text above is printed on every receipt. The A4 invoice layout is chosen separately, in the Invoice box.</p>
         </Card>
       </div>
 

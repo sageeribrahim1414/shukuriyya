@@ -187,6 +187,8 @@ try {
   if (more?.default) await more.default(globalThis.__ctx)
   const dmg = await import('./test-damages.js')
   await dmg.default(globalThis.__ctx)
+  const dash = await import('./test-dashboard.js')
+  await dash.default(globalThis.__ctx)
 } catch (e) {
   fails.push(`TEST CRASHED: ${e.message}`)
 } finally {

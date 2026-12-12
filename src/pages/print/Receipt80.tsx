@@ -1,10 +1,10 @@
 import { fmtNum, toNum } from '../../lib/money'
 import { QrCode } from './codes'
-import { showDate, showTime, type PrintDoc } from './printData'
+import { imageUrl, showDate, showTime, type PrintDoc } from './printData'
 
 const num = (n: unknown) => fmtNum(toNum(n))
 
-/** The 80 mm thermal receipt (about 72 mm printable). Same content as the original POS receipt. */
+/** The 80 mm thermal receipt (about 72 mm printable, roughly 42-48 characters a line). Same content as the original POS receipt. */
 export default function Receipt80({ d }: { d: PrintDoc }) {
   const c = d.company
   const h = d.h
@@ -17,9 +17,11 @@ export default function Receipt80({ d }: { d: PrintDoc }) {
   const code = String(h.sales_code ?? '')
   const where = [c.address, c.city, c.state].filter(Boolean).join(', ')
   const pad = 'px-0.5'
+  const logo = d.site.receipt_show_logo === 1 ? imageUrl(c.company_logo, '/logo.webp') : ''
   return (
     <div className="mx-auto w-[72mm] text-[11px] leading-snug text-black">
       <div className="text-center">
+        {logo && <img src={logo} alt="" className="mx-auto mb-1 max-h-14 w-auto object-contain grayscale" />}
         <div className="text-[14px] font-bold uppercase">{c.company_name}</div>
         {where && <div>{where}</div>}
         {c.country && <div>{c.country}</div>}
@@ -68,7 +70,7 @@ export default function Receipt80({ d }: { d: PrintDoc }) {
           <Tot label="Previous due" value={num(d.previousDue)} />
           <Tot label="Customer due" value={num(d.customerDue)} />
           {d.site.sales_invoice_footer_text && <tr><td colSpan={6} className="pt-1 text-center font-bold">{d.site.sales_invoice_footer_text}</td></tr>}
-          <tr><td colSpan={6} className="pt-2 text-center"><QrCode text={code} size={84} className="mx-auto" /></td></tr>
+          {d.site.receipt_show_qr !== 0 && <tr><td colSpan={6} className="pt-2 text-center"><QrCode text={code} size={84} className="mx-auto" /></td></tr>}
         </tfoot>
       </table>
     </div>

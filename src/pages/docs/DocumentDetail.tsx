@@ -98,7 +98,7 @@ export default function DocumentDetail({ kind, id, onClose, onChanged }: { kind:
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-2">
             <a href={printPath(kind.id, id)} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-[0_1px_2px_rgb(15_23_42/0.05)] hover:bg-slate-50"><Printer className="h-4 w-4" /> Print {kind.id === 'sale' ? 'invoice' : 'document'}</a>
-            {kind.id === 'sale' && <a href={printPath(kind.id, id, true)} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-[0_1px_2px_rgb(15_23_42/0.05)] hover:bg-slate-50"><ReceiptText className="h-4 w-4" /> Receipt (80 mm)</a>}
+            {kind.id === 'sale' && <a href={printPath(kind.id, id, true)} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-[0_1px_2px_rgb(15_23_42/0.05)] hover:bg-slate-50"><ReceiptText className="h-4 w-4" /> Receipt</a>}
             {kind.id === 'purchase' && can('print_labels') && <Link to={`/items/labels?purchase=${id}`} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-[0_1px_2px_rgb(15_23_42/0.05)] hover:bg-slate-50"><Tag className="h-4 w-4" /> Print labels</Link>}
           </div>
           <Button variant="secondary" onClick={onClose}>Close</Button>

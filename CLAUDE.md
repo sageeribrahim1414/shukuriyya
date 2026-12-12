@@ -25,7 +25,10 @@ This project started as a clean copy of an earlier client's system; nothing of t
   `20261211000100_starter_data.sql` (starter lists and settings, only into empty tables) and
   `20261211000200_api_table_grants.sql` (table access for signed-in staff; newer Supabase projects do not grant it by default) and
   `20261212000100_damages.sql` (the Damages feature: `db_damages`, `save_damage`, `delete_damage`, `damages_summary`; a damage
-  takes its quantity off stock, is valued at the item's purchase price when logged, and is a separate "Damages" line in Profit & Loss).
+  takes its quantity off stock, is valued at the item's purchase price when logged, and is a separate "Damages" line in Profit & Loss) and
+  `20261213000100_dashboard_period_and_receipts.sql` (`dashboard_period(from, to)`: the dashboard for any period, with the same
+  profit figures as Profit & Loss and "Purchases" meaning received purchases everywhere; plus `receipt_paper` a4 / 80mm / 58mm,
+  `receipt_show_logo`, `receipt_show_qr` on `db_sitesettings`, edited in Settings → Site Settings → Receipts).
 - `scripts/migrate/` database tools: `apply.js` (migrations), `bootstrap-admin.js` (first Super Admin),
   `restore-backup.js`, `test-money.js` + `test-staff.js` (pass on an empty database), `to-port/` (tests that need
   sample data).

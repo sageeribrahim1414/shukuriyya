@@ -56,7 +56,7 @@ samples.db_country = [{ id: 3, country: 'Nigeria', country_code: null, status: 1
 samples.db_states = [{ id: 54, state: 'GOMBE', country: 'Nigeria', status: 1 }]
 samples.db_timezone = [{ timezone: 'Africa/Lagos' }, { timezone: 'Africa/Accra' }]
 samples.db_company = [{ id: 1, company_name: 'SHUKURIYYA', mobile: '08012345678', phone: '08087654321', email: 'info@example.com', website: 'www.example.com', country: 'Nigeria', state: 'LAGOS', city: 'Lagos', address: '1 Sample Street', postcode: '100001', gst_no: '', vat_no: '', pan_no: '', bank_details: '', sales_terms_and_conditions: '', company_logo: 'New_project1.jpg', signature: null, show_signature: 1, sales_init: 'SL', item_init: 'IT', customer_init: 'CU', supplier_init: 'SP', category_init: 'CT', expense_init: 'EX', purchase_init: 'PU', purchase_return_init: 'PR', sales_return_init: 'PR' }]
-samples.db_sitesettings = [{ id: 1, site_name: 'SHUKURIYYA WATER', currency_id: 56, currency_placement: 'Left', timezone: 'Africa/Lagos', date_format: 'mm/dd/yyyy', time_format: 12, number_to_words: 'Default', sales_discount: 0, sales_invoice_format_id: 2, sales_invoice_footer_text: 'THANK YOU FOR YOUR PATRONAGE', round_off: 1, disable_tax: 1, change_return: 1, show_upi_code: 1 }]
+samples.db_sitesettings = [{ id: 1, receipt_paper: '80mm', receipt_show_logo: 0, receipt_show_qr: 1, site_name: 'SHUKURIYYA', currency_id: 56, currency_placement: 'Left', timezone: 'Africa/Lagos', date_format: 'mm/dd/yyyy', time_format: 12, number_to_words: 'Default', sales_discount: 0, sales_invoice_format_id: 2, sales_invoice_footer_text: 'THANK YOU FOR YOUR PATRONAGE', round_off: 1, disable_tax: 1, change_return: 1, show_upi_code: 1 }]
 
 samples.db_smsapi = [{ info: 'url', key: 'weblink', key_value: 'https://sms.example.com/send' }, { info: 'mobile', key: 'to', key_value: '' }, { info: 'message', key: 'text', key_value: '' }, { info: '', key: 'authkey', key_value: 'abc123' }]
 samples.db_paymenttypes = [{ id: 1, payment_type: 'Cash', status: 1 }, { id: 2, payment_type: 'Card', status: 1 }, { id: 4, payment_type: 'Transfer', status: 1 }]
@@ -145,6 +145,35 @@ export function installMockApi() {
     if (table === 'rpc/report_sales') return json(salesRep)
     if (table === 'rpc/report_profit_loss') return json({ ...plRep, damages: 1980 })
     if (table === 'rpc/damages_summary') return json({ loss: 1980, qty: 18, entries: 3 })
+    if (table === 'rpc/get_print_doc') {
+      const line = (name: string, qty: number, price: number, disc = 0) => ({ item_name: name, qty, price_per_unit: price, tax_rate: 0, tax_name: '', tax_amt: 0, discount_input: disc, discount_type: 'Fixed', discount_amt: disc, unit_total_cost: price, total_cost: qty * price - disc, hsn: '', description: '' })
+      return json({
+        header: { sales_code: 'SL0007', sales_date: '2026-10-21', created_time: '14:32:10', created_by: 'admin', grand_total: 85500, paid_amount: 85500, other_charges_amt: 0, tot_discount_to_all_amt: 0, subtotal: 85500, sales_status: 'Final', customer_id: 1 },
+        lines: [line('Dangote cement 50kg bag', 10, 5200), line('Iron rod 12mm x 12m (long length, tests wrapping)', 20, 1500, 500), line('Roofing nails 3 inch (kg)', 3, 1500)],
+        party: { customer_name: 'Emeka Builders Ltd', mobile: '08031234567', sales_due: 0, opening_balance: 0, country_name: 'Nigeria', state_name: 'Lagos' },
+        company: { company_name: 'Shukuriyya', address: '12 Market Road', city: 'Ikeja', state: 'Lagos', country: 'Nigeria', email: 'info@example.com', mobile: '08030000000', phone: '', gst_no: '', vat_no: '', company_logo: '' },
+        site: { ...(samples.db_sitesettings[0] as object), disable_tax: 0, change_return: 1, sales_invoice_format_id: 1, sales_invoice_footer_text: 'Thank you for your patronage', date_format: 'dd-mm-yyyy', time_format: 24 },
+        change_return: 4500, linked_code: '' })
+    }
+    if (table === 'rpc/dashboard_period') {
+      const { p_from, p_to } = JSON.parse(String(init?.body ?? '{}')) as { p_from: string; p_to: string }
+      const ms = (s: string) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))
+      const days = Math.round((ms(p_to) - ms(p_from)) / 86_400_000) + 1
+      const sdays = Math.max(days, 14)
+      const sfrom = new Date(ms(p_to) - (sdays - 1) * 86_400_000).toISOString().slice(0, 10)
+      const gran = sdays <= 45 ? 'day' : sdays <= 200 ? 'week' : 'month'
+      const step = gran === 'day' ? 1 : gran === 'week' ? 7 : 30
+      const series = Array.from({ length: Math.max(1, Math.ceil(sdays / step)) }, (_, i) => ({
+        start: new Date(ms(sfrom) + i * step * 86_400_000).toISOString().slice(0, 10),
+        sales: Math.round((40000 + ((i * 7919) % 30000)) * step), purchases: Math.round((22000 + ((i * 6151) % 20000)) * step), expenses: Math.round((6000 + ((i * 4001) % 5000)) * step),
+      }))
+      const sum = (k: 'sales' | 'purchases' | 'expenses') => series.reduce((a, b) => a + b[k], 0)
+      const cur = { sales: sum('sales'), sales_count: Math.round(days * 3.4), received: Math.round(sum('sales') * 0.86), purchases: sum('purchases'), purchase_count: Math.max(1, Math.round(days / 4)), expenses: sum('expenses'), damages: 1980 * Math.max(1, Math.round(days / 30)), gross_profit: Math.round(sum('sales') * 0.31), net_profit: Math.round(sum('sales') * 0.31 - sum('expenses') - 1980) }
+      const prv = { ...cur, sales: Math.round(cur.sales * 0.9), received: Math.round(cur.received * 1.04), purchases: Math.round(cur.purchases * 1.0), expenses: Math.round(cur.expenses * 1.2), damages: Math.round(cur.damages * 0.5), gross_profit: Math.round(cur.gross_profit * 0.92), net_profit: Math.round(cur.net_profit * 0.8) }
+      const day = (n: number) => new Date(ms(p_from) + n * 86_400_000).toISOString().slice(0, 10)
+      return json({ from: p_from, to: p_to, days, series_from: sfrom, granularity: gran, prev_from: day(-days), prev_to: day(-1), can_profit: true, can_damages: true, current: cur, previous: prv, series,
+        top_items: [{ item: 'Table water 50cl (pack)', qty: 260, total: 52000 }, { item: 'Bottle cap (carton)', qty: 90, total: 31500 }, { item: 'finished bags', qty: 40, total: 9800 }] })
+    }
     if (table === 'rpc/save_damage') return json(4)
     if (table === 'rpc/report_stock') return json({ count: 2, totals: { stock: 528, stock_value: 66906, items: 2 }, rows: [{ id: 19, code: 'IT0019', item: 'Table water 50cl (pack)', brand: '', category: 'Sachet Bags', purchase_price: 110, sales_price: 200, stock: 531, stock_value: 58410 }, { id: 4, code: 'IT0004', item: 'Bottle cap (carton)', brand: '', category: 'Sachet Bags', purchase_price: 50, sales_price: 80, stock: -3, stock_value: -150 }] })
     if (table === 'rpc/save_sale') return json({ id: 1591, code: 'SL1591', grand_total: 5250, paid_amount: 5250, change_return: 750 })

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, Banknote, CalendarDays, ChevronRight, CircleDollarSign, Package, PackageSearch, Plus, ShoppingBag, ShoppingCart, Truck, Users, Wallet, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, ArrowDownRight, ArrowUpRight, Banknote, CalendarDays, ChevronRight, CircleDollarSign, Minus, Package, PackageSearch, PackageX, Plus, ShoppingBag, ShoppingCart, TrendingUp, Truck, Users, Wallet, type LucideIcon } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import type { Row } from '../lib/useResource'
 import { useAuth } from '../auth/useAuth'
@@ -12,6 +12,8 @@ import BarList from '../components/charts/BarList'
 import Donut from '../components/charts/Donut'
 import { payTone } from './docs/DocumentDetail'
 import { useChartColors } from '../theme/chartColors'
+import PeriodBar from './dashboard/PeriodBar'
+import { change, dayMonth, dayText, loadChoice, monthYear, problemWith, rangeOf, rangeText, saveChoice, titleOf, type PeriodChoice } from './dashboard/period'
 
 interface Summary {
   today: string; suppliers: number; items: number; customers: number; purchases: number; sales: number
@@ -26,8 +28,14 @@ interface Summary {
   top_creditors: { party: string; due: number }[]
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const monthLabel = (m: string) => `${MONTHS[Number(m.slice(5)) - 1]} ${m.slice(2, 4)}`
+/** What the server returns for the chosen period (see dashboard_period in the database). */
+interface Figures { sales: number; sales_count: number; received: number; purchases: number; purchase_count: number; expenses: number; damages?: number; gross_profit?: number; net_profit?: number }
+interface PeriodData {
+  from: string; to: string; days: number; series_from: string; granularity: 'day' | 'week' | 'month'; prev_from: string; prev_to: string
+  can_profit: boolean; can_damages: boolean; current: Figures; previous: Figures
+  series: { start: string; sales: number; purchases: number; expenses: number }[]
+  top_items: { item: string; qty: number; total: number }[]
+}
 
 // Shortcuts offered next to the greeting: the first one this person may use is highlighted.
 const SHORTCUTS = [
@@ -49,6 +57,10 @@ export default function Dashboard() {
   ]
   const [s, setS] = useState<Summary | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [choice, setChoice] = useState<PeriodChoice | null>(null)
+  const [pd, setPd] = useState<PeriodData | null>(null)
+  const [pdError, setPdError] = useState<string | null>(null)
+  const [pdBusy, setPdBusy] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -59,13 +71,42 @@ export default function Dashboard() {
     return () => { alive = false }
   }, [profile?.id])
 
+  // the remembered period (or Today) is picked once the shop's own date is known
+  const today = s?.today
+  useEffect(() => { if (today && !choice) setChoice(loadChoice(profile?.id, today)) }, [today, choice, profile?.id])
+
+  // the figures for the chosen period; changing the period fetches again and keeps the old figures on screen meanwhile
+  const range = today && choice && !problemWith(choice, today) ? rangeOf(choice, today) : null
+  const from = range?.from
+  const to = range?.to
+  useEffect(() => {
+    if (!from || !to) return
+    let alive = true
+    setPdBusy(true)
+    supabase.rpc('dashboard_period', { p_from: from, p_to: to }).then(({ data, error: err }) => {
+      if (!alive) return
+      setPdBusy(false)
+      if (err) setPdError(err.message); else { setPd(data as PeriodData); setPdError(null) }
+    })
+    return () => { alive = false }
+  }, [from, to])
+
+  function changePeriod(c: PeriodChoice) { setChoice(c); saveChoice(profile?.id, c) }
+
   const name = profile?.firstname || profile?.username
   const shortcuts = SHORTCUTS.filter((q) => can(...q.perms)).slice(0, 3)
 
   if (error) return <div className="mx-auto max-w-7xl"><Alert>{error}</Alert></div>
   if (!s) return <div className="flex justify-center py-24 text-brand-500"><Spinner className="h-8 w-8" /></div>
 
-  const points: Point[] = s.monthly.map((m) => ({ label: monthLabel(m.month), sales: m.sales, purchases: m.purchases, expenses: m.expenses }))
+  const gran = pd?.granularity ?? 'day'
+  const pointLabel = (d: string) => (gran === 'month' ? monthYear(d) : gran === 'week' ? `w/c ${dayMonth(d)}` : dayMonth(d))
+  const points: Point[] = (pd?.series ?? []).map((m) => ({ label: pointLabel(m.start), sales: m.sales, purchases: m.purchases, expenses: m.expenses }))
+  const isToday = choice?.preset === 'today'
+  const periodTitle = choice && !problemWith(choice, s.today) ? (isToday ? 'today' : rangeText(rangeOf(choice, s.today).from, rangeOf(choice, s.today).to)) : 'today'
+  const prevText = pd ? rangeText(pd.prev_from, pd.prev_to) : null
+  const cur = pd?.current
+  const prv = pd?.previous
   const money = site.money
   const dateText = new Date(s.today + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
   const hour = new Date().getHours()
@@ -83,7 +124,7 @@ export default function Dashboard() {
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-amber-300"><CalendarDays className="h-4 w-4" /> {dateText}</p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-[2.15rem]">{greeting}{name ? `, ${name}` : ''}</h2>
-            <p className="mt-1.5 text-sm text-white/70">Here's how business is going today.</p>
+            <p className="mt-1.5 text-sm text-white/70">Here's how business is going {isToday || !choice ? 'today' : `— ${titleOf(choice).toLowerCase()}`}.</p>
           </div>
           {shortcuts.length > 0 && (
             <div className="flex flex-wrap items-center gap-2.5">
@@ -97,18 +138,32 @@ export default function Dashboard() {
         </div>
       </header>
 
-      {/* ---- today ---- */}
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Today">
-        <Stat icon={CircleDollarSign} tone="blue" label="Sales today" value={money(s.today_sales)} hint={`${s.today_sales_count} ${s.today_sales_count === 1 ? 'sale' : 'sales'}`} hintTone="brand" />
-        <Stat icon={Banknote} tone="green" label="Money received today" value={money(s.today_received)} hint="after refunds" />
-        <Stat icon={ShoppingBag} tone="amber" label="Purchases today" value={money(s.today_purchases)} />
-        <Stat icon={Wallet} tone="rose" label="Expenses today" value={money(s.today_expenses)} />
-      </section>
+      {/* ---- the chosen period ---- */}
+      {choice && <PeriodBar choice={choice} today={s.today} onChange={changePeriod} busy={pdBusy} prevText={prevText} />}
+      {pdError && <Alert>{pdError}</Alert>}
+
+      {cur && prv && (
+        <div className={`space-y-4 transition-opacity ${pdBusy ? 'opacity-60' : ''}`}>
+          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Sales, purchases and expenses">
+            <Stat icon={CircleDollarSign} tone="blue" label="Sales" value={money(cur.sales)} hint={`${cur.sales_count} ${cur.sales_count === 1 ? 'sale' : 'sales'}`} hintTone="brand" delta={change(cur.sales, prv.sales)} deltaGood="up" />
+            <Stat icon={Banknote} tone="green" label="Money received" value={money(cur.received)} hint="after refunds" delta={change(cur.received, prv.received)} deltaGood="up" />
+            <Stat icon={ShoppingBag} tone="amber" label="Purchases" value={money(cur.purchases)} hint={`${cur.purchase_count} received`} delta={change(cur.purchases, prv.purchases)} deltaGood="none" />
+            <Stat icon={Wallet} tone="rose" label="Expenses" value={money(cur.expenses)} delta={change(cur.expenses, prv.expenses)} deltaGood="down" />
+          </section>
+          {(pd.can_profit || pd.can_damages) && (
+            <section className={`grid gap-4 sm:grid-cols-2 ${(pd.can_profit ? 2 : 0) + (pd.can_damages ? 1 : 0) === 3 ? 'lg:grid-cols-3' : 'xl:grid-cols-4'}`} aria-label="Profit and damages">
+              {pd.can_profit && <Stat icon={TrendingUp} tone="green" label="Gross profit" value={money(cur.gross_profit ?? 0)} hint="sales less cost of goods" delta={change(Number(cur.gross_profit ?? 0), Number(prv.gross_profit ?? 0))} deltaGood="up" />}
+              {pd.can_profit && <Stat icon={CircleDollarSign} tone="blue" label="Net profit" value={money(cur.net_profit ?? 0)} hint="after tax, expenses and damages" delta={change(Number(cur.net_profit ?? 0), Number(prv.net_profit ?? 0))} deltaGood="up" />}
+              {pd.can_damages && <Stat icon={PackageX} tone="rose" label="Damages" value={money(cur.damages ?? 0)} hint="goods lost, at cost" delta={change(Number(cur.damages ?? 0), Number(prv.damages ?? 0))} deltaGood="down" />}
+            </section>
+          )}
+        </div>
+      )}
 
       {/* ---- trend + balances ---- */}
       <div className="grid gap-6 xl:grid-cols-[1.75fr_1fr]">
         <Card className="p-5 sm:p-6">
-          <TrendChart title="Business activity" subtitle="The last 12 months" points={points} series={SERIES} money={money} />
+          <TrendChart title="Business activity" subtitle={pd && pd.series_from < pd.from ? `The 14 days up to ${dayText(pd.to)} · by day` : `${periodTitle === 'today' ? 'Today' : periodTitle} · by ${gran}`} points={points} series={SERIES} money={money} />
         </Card>
 
         <Card className="p-5 sm:p-6">
@@ -175,8 +230,8 @@ export default function Dashboard() {
       {/* ---- rankings ---- */}
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="p-5 sm:p-6">
-          <CardHead title="Best sellers" sub="Last 30 days" icon={ShoppingCart} />
-          {s.top_items.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">No sales in the last 30 days.</p> : <BarList money={money} items={s.top_items.map((i) => ({ label: i.item, value: Number(i.total), sub: `${Number(i.qty).toLocaleString()} sold` }))} />}
+          <CardHead title="Best sellers" sub={periodTitle === 'today' ? 'Today' : periodTitle} icon={ShoppingCart} />
+          {(pd?.top_items ?? []).length === 0 ? <p className="py-6 text-center text-sm text-slate-500">No sales in this period.</p> : <BarList money={money} items={(pd?.top_items ?? []).map((i) => ({ label: i.item, value: Number(i.total), sub: `${Number(i.qty).toLocaleString()} sold` }))} />}
         </Card>
         <Card className="p-5 sm:p-6">
           <CardHead title="Who owes you most" sub="Unpaid customer balances" icon={Users} />
@@ -202,7 +257,17 @@ export default function Dashboard() {
 const ACCENT: Record<string, string> = { blue: 'border-brand-500', green: 'border-emerald-500', amber: 'border-amber-400', rose: 'border-rose-400', violet: 'border-violet-400' }
 const TONES: Record<string, string> = { blue: 'bg-brand-50 text-brand-600', green: 'bg-emerald-50 text-emerald-600', amber: 'bg-amber-50 text-amber-600', rose: 'bg-rose-50 text-rose-600', violet: 'bg-violet-50 text-violet-600' }
 
-function Stat({ icon: Icon, tone, label, value, hint, hintTone }: { icon: LucideIcon; tone: string; label: string; value: string; hint?: string; hintTone?: 'brand' }) {
+type Delta = ReturnType<typeof change>
+/** "up is good" for sales and profit, "down is good" for expenses and damages, neutral for purchases. */
+function DeltaBadge({ delta, good }: { delta: Delta; good: 'up' | 'down' | 'none' }) {
+  if (!delta) return <span className="text-xs text-slate-400">no earlier figure to compare</span>
+  const Icon = delta.dir === 'up' ? ArrowUpRight : delta.dir === 'down' ? ArrowDownRight : Minus
+  const tone = delta.dir === 'flat' || good === 'none' ? 'text-slate-500' : delta.dir === good ? 'text-emerald-600' : 'text-rose-600'
+  const text = delta.dir === 'flat' ? 'no change' : `${Math.abs(delta.pct) >= 1000 ? '999+' : Math.abs(delta.pct).toFixed(Math.abs(delta.pct) < 10 ? 1 : 0)}%`
+  return <span className={`inline-flex items-center gap-0.5 text-xs font-semibold ${tone}`}><Icon className="h-3.5 w-3.5" />{text}<span className="font-normal text-slate-400"> vs before</span></span>
+}
+
+function Stat({ icon: Icon, tone, label, value, hint, hintTone, delta, deltaGood }: { icon: LucideIcon; tone: string; label: string; value: string; hint?: string; hintTone?: 'brand'; delta?: Delta; deltaGood?: 'up' | 'down' | 'none' }) {
   return (
     <div className={`min-w-0 rounded-[var(--radius-card)] border-t-[3px] bg-white p-5 shadow-card ${ACCENT[tone]}`}>
       <div className="flex items-start justify-between gap-3">
@@ -211,6 +276,7 @@ function Stat({ icon: Icon, tone, label, value, hint, hintTone }: { icon: Lucide
       </div>
       <p className="mt-5 text-sm text-slate-500">{label}</p>
       <p className={`mt-0.5 whitespace-nowrap font-bold leading-tight tracking-tight text-slate-900 ${value.length <= 11 ? 'text-[1.7rem]' : value.length <= 14 ? 'text-[1.45rem]' : 'text-[1.2rem]'}`}>{value}</p>
+      {deltaGood && <p className="mt-1.5"><DeltaBadge delta={delta ?? null} good={deltaGood} /></p>}
     </div>
   )
 }

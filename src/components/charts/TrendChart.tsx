@@ -62,7 +62,7 @@ export default function TrendChart({ points, series, money, title, subtitle }: {
       {asTable ? (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="text-xs uppercase tracking-wide text-slate-400"><tr><th className="py-2 pr-3 font-medium">Month</th>{series.map((s) => <th key={s.key} className="py-2 pr-3 text-right font-medium">{s.label}</th>)}</tr></thead>
+            <thead className="text-xs uppercase tracking-wide text-slate-400"><tr><th className="py-2 pr-3 font-medium">Period</th>{series.map((s) => <th key={s.key} className="py-2 pr-3 text-right font-medium">{s.label}</th>)}</tr></thead>
             <tbody className="divide-y divide-slate-100">
               {points.map((p) => <tr key={p.label}><td className="py-1.5 pr-3 text-slate-600">{p.label}</td>{series.map((s) => <td key={s.key} className="py-1.5 pr-3 text-right tabular-nums text-slate-800">{money(Number(p[s.key]) || 0)}</td>)}</tr>)}
             </tbody>
@@ -81,7 +81,7 @@ export default function TrendChart({ points, series, money, title, subtitle }: {
               <text key={p.label} x={x(i)} y={H - 10} textAnchor="middle" fontSize="11" style={{ fill: 'var(--chart-text)' }}>{p.label}</text>
             ))}
             {/* soft wash under the first series only */}
-            {series[0] && <path d={`${path(series[0].key)} L${x(points.length - 1)},${y(0)} L${x(0)},${y(0)} Z`} fill={series[0].color} opacity="0.08" />}
+            {series[0] && points.length > 1 && <path d={`${path(series[0].key)} L${x(points.length - 1)},${y(0)} L${x(0)},${y(0)} Z`} fill={series[0].color} opacity="0.08" />}
             {series.map((s) => <path key={s.key} d={path(s.key)} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />)}
             {/* end markers with a surface ring */}
             {points.length > 0 && series.map((s) => <circle key={s.key} cx={x(points.length - 1)} cy={y(Number(points[points.length - 1][s.key]) || 0)} r="4.5" fill={s.color} strokeWidth="2" style={{ stroke: 'var(--chart-ring)' }} />)}

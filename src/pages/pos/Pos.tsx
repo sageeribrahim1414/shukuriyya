@@ -130,7 +130,7 @@ export default function Pos() {
     if (err) return setError(err.message)
     setShowPay(false)
     setDone(data as typeof done)
-    // 80 mm receipt prints by itself, like the original POS (switch off in the payment box if the till has no printer)
+    // the receipt (paper size chosen in Settings) prints by itself, like the original POS (switch off in the payment box if the till has no printer)
     if (autoPrint && (data as { id?: number } | null)?.id) printInFrame(printPath('sale', (data as { id: number }).id, true))
     // refresh stock figures shown on the tiles
     supabase.from('db_items').select('id, stock').in('id', cart.map((l) => l.item_id)).then(({ data: s }) => {
@@ -300,7 +300,7 @@ export default function Pos() {
               {change > 0 && site.changeReturn && <div className="flex justify-between text-emerald-700"><span className="font-medium">Change to give</span><span className="text-lg font-semibold tabular-nums">{site.money(change)}</span></div>}
               {balance > 0 && <div className="flex justify-between text-amber-700"><span className="font-medium">Left unpaid (on account)</span><span className="font-semibold tabular-nums">{site.money(balance)}</span></div>}
             </div>
-            <label className="flex items-center gap-2.5 text-sm text-slate-600"><input type="checkbox" checked={autoPrint} onChange={(e) => { setAutoPrint(e.target.checked); try { localStorage.setItem('pos_autoprint', e.target.checked ? '1' : '0') } catch { /* private window */ } }} className="h-4 w-4 rounded border-slate-300 text-brand-600" /> Print the 80 mm receipt when the sale is complete</label>
+            <label className="flex items-center gap-2.5 text-sm text-slate-600"><input type="checkbox" checked={autoPrint} onChange={(e) => { setAutoPrint(e.target.checked); try { localStorage.setItem('pos_autoprint', e.target.checked ? '1' : '0') } catch { /* private window */ } }} className="h-4 w-4 rounded border-slate-300 text-brand-600" /> Print the receipt when the sale is complete</label>
             {balance > 0 && custId === 1 && <Alert tone="info">This is the walk-in customer. To leave a balance on account, choose a customer first.</Alert>}
           </div>
         </Modal>
